@@ -41,6 +41,12 @@ require_login();
 $renderer = $PAGE->get_renderer('local_trigger');
 echo $renderer->header(get_string('webhooks', 'local_trigger'),2);
 
+//link to the log viewer, for those allowed to see it
+if (has_capability('local/trigger:canviewsettings', $context)) {
+    echo html_writer::link(new moodle_url('/local/trigger/webhooklog.php'),
+        get_string('viewwebhooklog', 'local_trigger'), array('class' => 'btn btn-secondary mb-3'));
+}
+
 //do webhooks
 $webhookitems =  \local_trigger\webhook\webhooks::fetch_items();
 echo $renderer->heading(get_string('webhooks', 'local_trigger'),3);

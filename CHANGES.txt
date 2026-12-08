@@ -1,5 +1,10 @@
 Change List
 =========
+1.1.21 (Build 2026120700)
+- added webhook_failed event, fired when a webhook could not be delivered
+- added a webhook log page listing webhook called/failed events, searchable by date, linked from the webhooks page
+- synchronous delivery no longer records a failed delivery as a successful one
+
 1.1.20 (Build 2026102700)
 - now requires Moodle 4.3 or later
 - switched to the core_external web service classes

@@ -27,6 +27,7 @@ namespace local_trigger\task;
 use local_trigger\webhook\constants;
 use local_trigger\webhook\webhooks;
 use local_trigger\event\webhook_called;
+use local_trigger\event\webhook_failed;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -64,6 +65,7 @@ class send_webhook_adhoc extends \core\task\adhoc_task {
         $success = webhooks::call_webhook($webhook, $event_data);
 
         if (!$success) {
+            $failreason = webhooks::$lasterror;
             $maxattempts = 3;
             if ($attemptcount < $maxattempts) {
                 $delays = [1 => 60, 2 => 300]; // 1 min, then 5 mins
@@ -79,6 +81,13 @@ class send_webhook_adhoc extends \core\task\adhoc_task {
                 \core\task\manager::queue_adhoc_task($retrytask);
             } else {
                 $trace->output("Webhook delivery failed for {$webhook} after {$attemptcount} attempts. Giving up.");
+                if ($webhook_record) {
+                    try {
+                        webhook_failed::create_event($webhook_record, $event_data, $attemptcount, $failreason)->trigger();
+                    } catch (\Exception $e) {
+                        debugging("Failed to trigger webhook_failed event: " . $e->getMessage(), DEBUG_ALL);
+                    }
+                }
             }
             return;
         }

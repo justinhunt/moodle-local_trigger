@@ -122,12 +122,17 @@ class webhooks
         return $records;
     }
 
+    /** @var string Reason the most recent call_webhook() call failed, empty if it succeeded. */
+    public static $lasterror = '';
+
     public static function call_webhook($webhook, $event_data){
        global $CFG;
+        self::$lasterror = '';
         require_once($CFG->libdir . '/filelib.php');
 
             // Only http and https links supported.
             if (!preg_match('|^https?://|i', $webhook)) {
+                    self::$lasterror = 'Invalid URL: only http and https webhooks are supported';
                     return false;
             }
 
@@ -157,16 +162,19 @@ class webhooks
             if ($error_no) {
                 $error = $content;
                 debugging("cURL request for \"$webhook\" failed with: $error ($error_no)", DEBUG_ALL);
+                self::$lasterror = "cURL error $error_no: $error";
                 return false;
             }
 
             if (empty($info['http_code'])) {
                 debugging("cURL request for \"$webhook\" failed, HTTP response code: missing", DEBUG_ALL);
+                self::$lasterror = 'No HTTP response code';
                 return false;
             }
 
             if ($info['http_code'] < 200 || $info['http_code'] >= 300) {
                 debugging("cURL request for \"$webhook\" failed, HTTP response code: ". $info['http_code'] , DEBUG_ALL);
+                self::$lasterror = 'HTTP response code ' . $info['http_code'];
                 return false;
             }
 

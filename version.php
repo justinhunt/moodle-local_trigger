@@ -12,7 +12,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 $plugin->component = 'local_trigger';
-$plugin->version  = 2026102700;
+$plugin->version  = 2026120700;
 $plugin->requires = 2023100900;  // Requires Moodle 4.3
-$plugin->release = '1.1.20 (Build 2026102700)';
+$plugin->release = '1.1.21 (Build 2026120700)';
 $plugin->maturity = MATURITY_STABLE;

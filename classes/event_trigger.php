@@ -45,7 +45,8 @@ class event_trigger
         $event_data = $event->get_data();
 
         // Prevent recursion if webhook_called event is triggered.
-        if (strpos($event_data['eventname'], 'webhook_called') !== false) {
+        if (strpos($event_data['eventname'], 'webhook_called') !== false
+            || strpos($event_data['eventname'], 'webhook_failed') !== false) {
             return;
         }
 
@@ -83,6 +84,11 @@ class event_trigger
                     // Synchronous delivery fallback
                     try {
                         $return = webhook\webhooks::call_webhook($webhook, $event_data);
+                        if (!$return) {
+                            \local_trigger\event\webhook_failed::create_event(
+                                $webhook_record, $event_data, 1, webhook\webhooks::$lasterror)->trigger();
+                            continue;
+                        }
 
                         // Save the last data
                         if (!in_array($event_data['eventname'], constants::SAMPLE_EVENTS)) {
